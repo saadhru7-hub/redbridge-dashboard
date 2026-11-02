@@ -1753,8 +1753,13 @@ id="panel-timetable">
           <h2 style="font-size:20px;font-weight:800;color:var(--text-1);margin-bottom:2px;" data-i18n="food_title">Food Intake</h2>
           <div style="font-size:12.5px;color:var(--text-3);" id="food-date-label"></div>
         </div>
-        <button class="btn btn-outline" onclick="foodLoadAll()" data-i18n="food_refresh">↻ Refresh</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" id="food-tab-lunch" onclick="foodSwitchTab('lunch')" data-i18n="food_tab_lunch">Lunch</button>
+          <button class="btn btn-outline" id="food-tab-hist" onclick="foodSwitchTab('hist')" data-i18n="food_tab_hist">History</button>
+          <button class="btn btn-outline" onclick="foodRefresh()" data-i18n="food_refresh">↻ Refresh</button>
+        </div>
       </div>
+      <div id="food-lunch-view">
       <div class="card">
         <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
           <input id="food-search" type="text" data-i18n-ph="food_search" placeholder="Search any student by name…" oninput="foodRenderList()" style="padding:11px 14px;font-size:14px;">
@@ -1764,6 +1769,23 @@ id="panel-timetable">
         <div id="food-list" style="border-top:1px solid var(--border);">
           <div style="padding:30px;text-align:center;color:var(--text-4);">Loading…</div>
         </div>
+      </div>
+      </div>
+      <div id="food-hist-view" style="display:none;">
+        <div class="card"><div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-outline" onclick="foodHistStep(-1)">‹</button>
+            <input id="food-hist-date" type="date" onchange="foodHistLoad()" style="padding:9px 12px;font-size:14px;">
+            <button class="btn btn-outline" onclick="foodHistStep(1)">›</button>
+            <button class="btn btn-outline" onclick="foodHistPrint()" data-i18n="food_print">🖨 Print</button>
+          </div>
+          <div id="food-hist-day"></div>
+        </div></div>
+        <div class="card" style="margin-top:14px;"><div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:14px;font-weight:800;color:var(--text-1);" data-i18n="food_stu_hist">Student look-back (last 30 days)</div>
+          <input id="food-hist-search" type="text" data-i18n-ph="food_search" placeholder="Search any student by name…" oninput="foodStuSearch()" style="padding:11px 14px;font-size:14px;">
+          <div id="food-hist-stu"></div>
+        </div></div>
       </div>
     </div>
 
@@ -1951,8 +1973,8 @@ id="panel-timetable">
                 <textarea id="dr-topic" oninput="drAutoSaveTextFields()" placeholder="e.g. Quadratic Equations — Chapter 5" data-i18n-ph="dr_topic_ph" style="width:100%;height:70px;padding:9px 12px;border-radius:9px;border:1.5px solid var(--rule);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;background:var(--white);resize:none;"></textarea>
                 <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
                   <label style="display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:7px;border:1.5px dashed var(--rule);background:var(--bg,#f8fafc);cursor:pointer;font-size:11.5px;color:var(--muted);font-weight:600;">
-                    📎 <span data-i18n="dr_attach_file">Attach file (image/PDF/Word)</span>
-                    <input type="file" id="dr-topic-file" accept="image/*,.pdf,.doc,.docx" style="display:none;" onchange="drHandleFileSelect(this,'topic')">
+                    📎 <span data-i18n="dr_attach_file">Attach files (image/PDF/Word, several allowed)</span>
+                    <input type="file" id="dr-topic-file" multiple accept="image/*,.pdf,.doc,.docx" style="display:none;" onchange="drHandleFileSelect(this,'topic')">
                   </label>
                   <span id="dr-topic-file-name" style="font-size:11px;color:var(--navy);font-weight:600;"></span>
                 </div>
@@ -1971,8 +1993,8 @@ id="panel-timetable">
                 <textarea id="dr-homework" oninput="drAutoSaveTextFields()" placeholder="e.g. Exercise 5.3 — Q1 to Q10 (due Thursday)" data-i18n-ph="dr_homework_ph" style="width:100%;height:70px;padding:9px 12px;border-radius:9px;border:1.5px solid var(--rule);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;background:var(--white);resize:none;"></textarea>
                 <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
                   <label style="display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:7px;border:1.5px dashed var(--rule);background:var(--bg,#f8fafc);cursor:pointer;font-size:11.5px;color:var(--muted);font-weight:600;">
-                    📎 <span data-i18n="dr_attach_file">Attach file (image/PDF/Word)</span>
-                    <input type="file" id="dr-homework-file" accept="image/*,.pdf,.doc,.docx" style="display:none;" onchange="drHandleFileSelect(this,'homework')">
+                    📎 <span data-i18n="dr_attach_file">Attach files (image/PDF/Word, several allowed)</span>
+                    <input type="file" id="dr-homework-file" multiple accept="image/*,.pdf,.doc,.docx" style="display:none;" onchange="drHandleFileSelect(this,'homework')">
                   </label>
                   <span id="dr-homework-file-name" style="font-size:11px;color:var(--navy);font-weight:600;"></span>
                 </div>
@@ -4676,9 +4698,8 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
       role: 'admin',
       title: 'Administration',
       avatar: 'AD',
-      access: 'limited',
-      panels: ['dashboard','gate','food','calendar','classes','ai','dailyreport','assessments','messenger'],
-      readonlyStats: true,
+      access: 'all',
+      panels: ['dashboard','teachers','discipline','academics','classes','subjects','results','rubric','calendar','ai','dailyreport','assessments','messenger','gate','food','timetable','reportcard'],
     },
 
     // ── GATE ATTENDANCE (nurses) ──
@@ -7107,6 +7128,8 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
           topic_file_name:  r.topic_file_name   || '',
           homework_file_url:  r.homework_file_url  || '',
           homework_file_name: r.homework_file_name || '',
+          topic_files:      r.topic_files    || null,
+          homework_files:   r.homework_files || null,
           cancelled:        !!r.cancelled,
           cancel_reason:    r.cancel_reason || '',
           submitted: true
@@ -7748,6 +7771,7 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
     if (!p || !p.classList.contains('active')) return;
     foodSetHeader();
     if (_food.loaded) foodRenderAll();
+    if (_fh.tab === 'hist' && _fh.rows) document.getElementById('food-hist-day').innerHTML = foodHistHtml(false);
   }
   function foodLoadAll() {
     var list = document.getElementById('food-list');
@@ -7834,6 +7858,117 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
     fetch(_SB_URL + '/rest/v1/food_intake?on_conflict=student_id,date,meal', {
       method: 'POST', headers: Object.assign({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }, hdr), body: JSON.stringify(row)
     }).then(function(r) { if (!r.ok) return r.text().then(function(tx) { throw new Error('HTTP ' + r.status + ': ' + tx); }); }).catch(fail);
+  }
+
+  // ── Food history: day report + per-student look-back ──
+  var _fh = { tab: 'lunch', rows: null, date: null };
+  function foodRefresh() { foodLoadAll(); if (_fh.tab === 'hist') foodHistLoad(); }
+  function foodSwitchTab(tab) {
+    _fh.tab = tab;
+    document.getElementById('food-lunch-view').style.display = tab === 'lunch' ? '' : 'none';
+    document.getElementById('food-hist-view').style.display = tab === 'hist' ? '' : 'none';
+    document.getElementById('food-tab-lunch').className = 'btn ' + (tab === 'lunch' ? 'btn-primary' : 'btn-outline');
+    document.getElementById('food-tab-hist').className = 'btn ' + (tab === 'hist' ? 'btn-primary' : 'btn-outline');
+    if (tab === 'hist') {
+      var d = document.getElementById('food-hist-date');
+      if (!d.value) d.value = localDateStr();
+      foodHistLoad();
+    }
+  }
+  function foodHistStep(n) {
+    var d = document.getElementById('food-hist-date');
+    d.value = gateAddDays(d.value || localDateStr(), n);
+    foodHistLoad();
+  }
+  function foodHistLoad() {
+    var date = document.getElementById('food-hist-date').value || localDateStr();
+    var box = document.getElementById('food-hist-day');
+    box.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-4);">' + t('club_loading') + '</div>';
+    Promise.all([
+      _food.students.length ? Promise.resolve(_food.students) : fetchAllPages(_SB_URL + '/rest/v1/students?select=id,full_name_en,full_name_ru,class&order=full_name_en.asc'),
+      fetchAllPages(_SB_URL + '/rest/v1/food_intake?date=eq.' + date + '&meal=eq.lunch&select=student_id,class,amount,marked_by,updated_at')
+    ]).then(function(res) {
+      if (document.getElementById('food-hist-date').value !== date) return;
+      _food.students = res[0] || [];
+      _fh.rows = res[1] || []; _fh.date = date;
+      box.innerHTML = foodHistHtml(false);
+    }).catch(function(e) {
+      console.error('foodHistLoad:', e);
+      box.innerHTML = '<div style="padding:20px;text-align:center;color:var(--red);">' + t('food_load_err') + '</div>';
+    });
+  }
+  function foodHistHtml(forPrint) {
+    var date = _fh.date, rows = _fh.rows, byId = {}, stuById = {};
+    _food.students.forEach(function(s) { stuById[s.id] = s; });
+    rows.forEach(function(r) { byId[r.student_id] = r; });
+    var tot = { full: 0, half: 0, quarter: 0, none: 0 };
+    rows.forEach(function(r) { if (tot[r.amount] !== undefined) tot[r.amount]++; });
+    var th = 'text-align:left;padding:7px 10px;font-size:11px;color:#667;border-bottom:1px solid #ddd;', td = 'padding:7px 10px;font-size:13px;border-bottom:1px solid #eee;';
+    var html = '<div style="font-size:14px;font-weight:800;margin-bottom:10px;">' + clubDateLong(new Date(date + 'T12:00:00'), true) + '</div>';
+    if (!rows.length) return html + '<div style="padding:16px;color:#888;">' + t('food_hist_none') + '</div>';
+    var tile = function(lbl, v, c) { return '<div style="background:' + c + '1a;border-radius:12px;padding:10px;text-align:center;"><div style="font-size:22px;font-weight:800;color:' + c + ';">' + v + '</div><div style="font-size:11px;font-weight:600;color:' + c + ';">' + lbl + '</div></div>'; };
+    html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:14px;">' +
+      FOOD_OPTS.map(function(o) { return tile(t('food_' + o.k) + ' ' + o.pct, tot[o.k], o.color); }).join('') + '</div>';
+    // by class
+    var cr = ALL_CLASSES.map(function(c) {
+      var n = _food.students.filter(function(s) { return s.class === c; }).length;
+      var cnt = { full: 0, half: 0, quarter: 0, none: 0 }, m = 0;
+      rows.forEach(function(r) { if (r.class === c && cnt[r.amount] !== undefined) { cnt[r.amount]++; m++; } });
+      if (!m) return '<tr><td style="' + td + 'font-weight:700;">' + c + '</td><td colspan="5" style="' + td + 'color:#999;">' + t('food_hist_notrec') + '</td></tr>';
+      return '<tr><td style="' + td + 'font-weight:700;">' + c + '</td><td style="' + td + '">' + cnt.full + '</td><td style="' + td + '">' + cnt.half + '</td><td style="' + td + '">' + cnt.quarter + '</td><td style="' + td + '">' + cnt.none + '</td><td style="' + td + '">' + (n - m) + '</td></tr>';
+    }).join('');
+    html += '<div style="overflow-x:auto;margin-bottom:14px;"><table style="width:100%;border-collapse:collapse;"><thead><tr><th style="' + th + '">' + t('club_gr') + '</th><th style="' + th + '">100%</th><th style="' + th + '">50%</th><th style="' + th + '">25%</th><th style="' + th + '">0%</th><th style="' + th + '">' + t('food_todo') + '</th></tr></thead><tbody>' + cr + '</tbody></table></div>';
+    // low eaters
+    var low = rows.filter(function(r) { return r.amount === 'quarter' || r.amount === 'none'; }).sort(function(a, b) {
+      return (a.amount === b.amount ? 0 : a.amount === 'none' ? -1 : 1) || (a.class > b.class ? 1 : -1);
+    });
+    html += '<div style="font-size:13px;font-weight:800;margin-bottom:6px;">' + t('food_hist_low') + ' (' + low.length + ')</div>';
+    if (!low.length) html += '<div style="color:#888;font-size:13px;">—</div>';
+    else html += '<table style="width:100%;border-collapse:collapse;"><tbody>' + low.map(function(r) {
+      var s = stuById[r.student_id], o = FOOD_OPTS.filter(function(x) { return x.k === r.amount; })[0];
+      return '<tr><td style="' + td + '">' + escapeHtml(s ? stuDisplayName(s) : '#' + r.student_id) + '</td><td style="' + td + '">' + escapeHtml(r.class || '') + '</td><td style="' + td + 'font-weight:700;color:' + o.color + ';">' + t('food_' + o.k) + '</td><td style="' + td + 'color:#888;">' + escapeHtml(r.marked_by || '') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+    return html;
+  }
+  function foodHistPrint() {
+    if (!_fh.rows) { showToast(t('club_loading')); return; }
+    var w = window.open('', '_blank');
+    if (!w) { showToast('Allow pop-ups to print the report.'); return; }
+    w.document.write('<html><head><title>Food Intake ' + _fh.date + '</title><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;color:#111;padding:20px;} tr{page-break-inside:avoid;}</style></head><body><h2>' + t('food_title') + '</h2>' + foodHistHtml(true) + '</body></html>');
+    w.document.close(); w.focus(); setTimeout(function() { w.print(); }, 300);
+  }
+  function foodStuSearch() {
+    var q = (document.getElementById('food-hist-search').value || '').trim().toLowerCase(), box = document.getElementById('food-hist-stu');
+    if (q.length < 2) { box.innerHTML = ''; return; }
+    var found = _food.students.filter(function(s) { return (s.full_name_en || '').toLowerCase().indexOf(q) !== -1 || (s.full_name_ru || '').toLowerCase().indexOf(q) !== -1; }).slice(0, 8);
+    box.innerHTML = found.length ? found.map(function(s) {
+      return '<button class="btn btn-outline" style="margin:0 6px 6px 0;" onclick="foodStuLoad(' + s.id + ')">' + escapeHtml(stuDisplayName(s)) + ' · ' + escapeHtml(s.class) + '</button>';
+    }).join('') : '<div style="color:#888;font-size:13px;">' + t('food_no_students') + '</div>';
+  }
+  function foodStuLoad(id) {
+    var stu = null; _food.students.forEach(function(s) { if (s.id === id) stu = s; });
+    var box = document.getElementById('food-hist-stu');
+    box.innerHTML = '<div style="padding:14px;color:var(--text-4);">' + t('club_loading') + '</div>';
+    var from = gateAddDays(localDateStr(), -30);
+    Promise.all([
+      fetchAllPages(_SB_URL + '/rest/v1/food_intake?student_id=eq.' + id + '&meal=eq.lunch&date=gte.' + from + '&select=date,amount,marked_by&order=date.desc'),
+      fetchAllPages(_SB_URL + '/rest/v1/food_intake?class=eq.' + encodeURIComponent(stu.class) + '&meal=eq.lunch&date=gte.' + from + '&select=date')
+    ]).then(function(res) {
+      var mine = {}, days = {};
+      res[0].forEach(function(r) { mine[r.date] = r; });
+      res[1].forEach(function(r) { days[r.date] = 1; });
+      var list = Object.keys(days).sort().reverse();
+      var cnt = { full: 0, half: 0, quarter: 0, none: 0, miss: 0 };
+      var td = 'padding:7px 10px;font-size:13px;border-bottom:1px solid #eee;';
+      var body = list.map(function(d) {
+        var r = mine[d], o = r && FOOD_OPTS.filter(function(x) { return x.k === r.amount; })[0];
+        if (r) cnt[r.amount]++; else cnt.miss++;
+        return '<tr><td style="' + td + '">' + clubDateLong(new Date(d + 'T12:00:00'), false) + '</td><td style="' + td + 'font-weight:700;color:' + (o ? o.color : '#999') + ';">' + (o ? t('food_' + o.k) + ' ' + o.pct : t('food_todo')) + '</td><td style="' + td + 'color:#888;">' + escapeHtml(r ? r.marked_by || '' : '') + '</td></tr>';
+      }).join('');
+      box.innerHTML = '<div style="font-size:13px;font-weight:700;margin:4px 0 8px;">' + escapeHtml(stuDisplayName(stu)) + ' · ' + escapeHtml(stu.class) + '</div>' +
+        (list.length ? '<div style="font-size:12.5px;color:var(--text-2);font-weight:600;margin-bottom:8px;">100%: ' + cnt.full + ' · 50%: ' + cnt.half + ' · 25%: ' + cnt.quarter + ' · 0%: ' + cnt.none + ' · ' + t('food_todo') + ': ' + cnt.miss + '</div>' +
+        '<table style="width:100%;border-collapse:collapse;"><tbody>' + body + '</tbody></table>' : '<div style="color:#888;font-size:13px;">' + t('food_hist_none') + '</div>');
+    }).catch(function(e) { console.error('foodStuLoad:', e); box.innerHTML = '<div style="color:var(--red);padding:14px;">' + t('food_load_err') + '</div>'; });
   }
 
   // ══ CLUB ATTENDANCE (7th lesson, Grades 1–6) ══════════════════════════════
@@ -8207,22 +8342,62 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
   }
 
   // ══ DAILY REPORT FILE ATTACHMENTS ═══════════════════════════════════════
-  var _drPendingFiles = { topic: null, homework: null };
+  var _drPendingFiles = { topic: [], homework: [] };
+
+  // Files already saved on a report, as [{url,name}]. Reads the new list
+  // first and falls back to the old single-file fields, so reports saved
+  // before multi-file upload still show their one attachment.
+  function drFilesOf(rep, field) {
+    if (!rep) return [];
+    var list = rep[field + '_files'] || rep[field + 'Files'];
+    if (typeof list === 'string') { try { list = JSON.parse(list); } catch (e) { list = null; } }
+    if (list && list.length) return list.slice();
+    var url = rep[field + '_file_url'] || rep[field + 'FileUrl'];
+    var name = rep[field + '_file_name'] || rep[field + 'FileName'];
+    return url ? [{ url: url, name: name || 'file' }] : [];
+  }
+
+  function drCurrentRep() {
+    var cls = (document.getElementById('dr-class')||{}).value;
+    var subject = normalizeSubject((document.getElementById('dr-subject')||{}).value);
+    var dateEl = document.getElementById('dr-date');
+    var date = dateEl && dateEl.value ? dateEl.value : localDateStr();
+    var found = null;
+    if (typeof dailyReports !== 'undefined') dailyReports.forEach(function(r) {
+      if (r.cls === cls && r.subject === subject && r.date === date) found = r;
+    });
+    return found;
+  }
 
   function drHandleFileSelect(input, field) {
-    var file = input.files[0];
-    if (!file) return;
+    Array.prototype.forEach.call(input.files || [], function(file) {
+      // 10MB limit per file
+      if (file.size > 10 * 1024 * 1024) { showToast(file.name + ' is too large. Max size is 10MB per file.'); return; }
+      var dup = _drPendingFiles[field].some(function(f){ return f.name === file.name && f.size === file.size; });
+      if (!dup) _drPendingFiles[field].push(file);
+    });
+    input.value = '';
+    drShowExistingAttachments();
+  }
 
-    // 10MB limit
-    if (file.size > 10 * 1024 * 1024) {
-      showToast('File too large. Max size is 10MB.');
-      input.value = '';
-      return;
-    }
+  function drRemovePending(field, i) {
+    _drPendingFiles[field].splice(i, 1);
+    drShowExistingAttachments();
+  }
 
-    _drPendingFiles[field] = file;
-    var nameEl = document.getElementById('dr-' + field + '-file-name');
-    if (nameEl) nameEl.textContent = '✓ ' + file.name;
+  function drRemoveSaved(field, i) {
+    var rep = drCurrentRep();
+    if (!rep) return;
+    var list = drFilesOf(rep, field);
+    list.splice(i, 1);
+    rep[field + 'Files'] = list;
+    rep[field + '_files'] = list;
+    rep[field + 'FileUrl'] = list.length ? list[0].url : '';
+    rep[field + 'FileName'] = list.length ? list[0].name : '';
+    rep[field + '_file_url'] = rep[field + 'FileUrl'];
+    rep[field + '_file_name'] = rep[field + 'FileName'];
+    drShowExistingAttachments();
+    showToast('File removed. Press Save Lesson Report to apply.');
   }
 
   // Returns a URL that opens a file for VIEWING rather than downloading it.
@@ -8265,7 +8440,7 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
   }
 
   function drClearFileInputs() {
-    _drPendingFiles = { topic: null, homework: null };
+    _drPendingFiles = { topic: [], homework: [] };
     var t1 = document.getElementById('dr-topic-file'); if (t1) t1.value = '';
     var t2 = document.getElementById('dr-homework-file'); if (t2) t2.value = '';
     var n1 = document.getElementById('dr-topic-file-name'); if (n1) n1.textContent = '';
@@ -8298,7 +8473,7 @@ function saveDailyReport() {
       rep = { id:'dr'+Date.now(), date:date, cls:cls, subject:subject,
         teacher: _currentUser ? _currentUser.name : '',
         period:period, topic:topic, remark:remark, homework:homework, students:[],
-        topicFileUrl:'', topicFileName:'', homeworkFileUrl:'', homeworkFileName:'', submitted:false };
+        topicFileUrl:'', topicFileName:'', homeworkFileUrl:'', homeworkFileName:'', topicFiles:[], homeworkFiles:[], submitted:false };
       dailyReports.push(rep);
     } else {
       rep.period  = period;
@@ -8339,20 +8514,20 @@ function saveDailyReport() {
 
       // Upload any attached files first, then save the report
       var uploadPromises = [];
-      if (_drPendingFiles.topic) {
+      ['topic','homework'].forEach(function(field) {
+        var pending = _drPendingFiles[field] || [];
+        if (!pending.length) return;
         uploadPromises.push(
-          drUploadFile(_drPendingFiles.topic).then(function(res) {
-            rep.topicFileUrl = res.url; rep.topicFileName = res.name;
-          }).catch(function(e){ console.error('Topic file upload failed:', e); })
+          Promise.all(pending.map(function(f) {
+            return drUploadFile(f).catch(function(e){ console.error(field + ' file upload failed:', e); showToast('Could not upload ' + f.name); return null; });
+          })).then(function(results) {
+            var list = drFilesOf(rep, field).concat(results.filter(Boolean));
+            rep[field + 'Files'] = list;
+            rep[field + 'FileUrl'] = list.length ? list[0].url : '';
+            rep[field + 'FileName'] = list.length ? list[0].name : '';
+          })
         );
-      }
-      if (_drPendingFiles.homework) {
-        uploadPromises.push(
-          drUploadFile(_drPendingFiles.homework).then(function(res) {
-            rep.homeworkFileUrl = res.url; rep.homeworkFileName = res.name;
-          }).catch(function(e){ console.error('Homework file upload failed:', e); })
-        );
-      }
+      });
 
       Promise.all(uploadPromises).then(function() {
         saveDailyReports();
@@ -8420,24 +8595,23 @@ function saveDailyReport() {
       body.style.cssText = 'display:none;padding:12px 16px;border-top:1px solid var(--rule);';
 
       var lessonInfo = '';
-      if (rep.topic || rep.topic_file_url || rep.homework || rep.homework_file_url || rep.remark) {
+      var _tFiles = drFilesOf(rep, 'topic'), _hFiles = drFilesOf(rep, 'homework');
+      function _fileLinks(list, fallback) {
+        return list.map(function(f) {
+          var nm = escapeHtml(f.name || fallback);
+          return '<div style="margin-bottom:6px;"><a href="' + fileViewUrl(f.url, f.name) + '" target="_blank" style="color:var(--navy,var(--blue));font-weight:700;text-decoration:none;">📎 ' + nm + ' ↗</a></div>';
+        }).join('');
+      }
+      if (rep.topic || _tFiles.length || rep.homework || _hFiles.length || rep.remark) {
         lessonInfo += '<div style="background:#f8fafc;border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:12.5px;">';
         if (rep.topic) {
           lessonInfo += '<div style="margin-bottom:6px;"><b>Topic:</b> ' + escapeHtml(rep.topic) + '</div>';
         }
-        if (rep.topic_file_url || rep.topicFileUrl) {
-          var tUrl = rep.topic_file_url || rep.topicFileUrl;
-          var tName = rep.topic_file_name || rep.topicFileName || 'Classwork file';
-          lessonInfo += '<div style="margin-bottom:6px;"><a href="' + fileViewUrl(tUrl, tName) + '" target="_blank" style="color:var(--navy,var(--blue));font-weight:700;text-decoration:none;">📎 ' + tName + ' ↗</a></div>';
-        }
+        lessonInfo += _fileLinks(_tFiles, 'Classwork file');
         if (rep.homework) {
           lessonInfo += '<div style="margin-bottom:6px;"><b>Homework:</b> ' + escapeHtml(rep.homework) + '</div>';
         }
-        if (rep.homework_file_url || rep.homeworkFileUrl) {
-          var hUrl = rep.homework_file_url || rep.homeworkFileUrl;
-          var hName = rep.homework_file_name || rep.homeworkFileName || 'Homework file';
-          lessonInfo += '<div style="margin-bottom:6px;"><a href="' + fileViewUrl(hUrl, hName) + '" target="_blank" style="color:var(--navy,var(--blue));font-weight:700;text-decoration:none;">📎 ' + hName + ' ↗</a></div>';
-        }
+        lessonInfo += _fileLinks(_hFiles, 'Homework file');
         if (rep.remark) {
           lessonInfo += '<div><b>Remark:</b> ' + escapeHtml(rep.remark) + '</div>';
         }
@@ -9491,23 +9665,20 @@ function saveDailyReport() {
       if (r.cls === cls && r.subject === subject && r.date === date) rep = r;
     });
 
-    var topicNameEl = document.getElementById('dr-topic-file-name');
-    var hwNameEl = document.getElementById('dr-homework-file-name');
-    var topicUrl = rep ? (rep.topic_file_url || rep.topicFileUrl) : '';
-    var topicName = rep ? (rep.topic_file_name || rep.topicFileName) : '';
-    var hwUrl = rep ? (rep.homework_file_url || rep.homeworkFileUrl) : '';
-    var hwName = rep ? (rep.homework_file_name || rep.homeworkFileName) : '';
-
-    if (topicNameEl) {
-      topicNameEl.innerHTML = (topicUrl && !_drPendingFiles.topic)
-        ? '✓ Already attached: <a href="' + fileViewUrl(topicUrl, topicName) + '" target="_blank" style="color:var(--navy,var(--blue));">' + (topicName||'file') + '</a>'
-        : '';
-    }
-    if (hwNameEl) {
-      hwNameEl.innerHTML = (hwUrl && !_drPendingFiles.homework)
-        ? '✓ Already attached: <a href="' + fileViewUrl(hwUrl, hwName) + '" target="_blank" style="color:var(--navy,var(--blue));">' + (hwName||'file') + '</a>'
-        : '';
-    }
+    ['topic','homework'].forEach(function(field) {
+      var el = document.getElementById('dr-' + field + '-file-name');
+      if (!el) return;
+      var chip = 'display:inline-flex;align-items:center;gap:6px;background:#eef1f8;border-radius:8px;padding:3px 4px 3px 8px;margin:2px 4px 2px 0;font-size:11px;';
+      var xbtn = 'border:0;background:#d9dfee;border-radius:5px;width:18px;height:18px;cursor:pointer;line-height:1;';
+      var html = '';
+      drFilesOf(rep, field).forEach(function(f, i) {
+        html += '<span style="' + chip + '">✓ <a href="' + fileViewUrl(f.url, f.name) + '" target="_blank" style="color:var(--navy,var(--blue));">' + escapeHtml(f.name || 'file') + '</a><button type="button" style="' + xbtn + '" onclick="drRemoveSaved(\'' + field + '\',' + i + ')" aria-label="Remove file">×</button></span>';
+      });
+      (_drPendingFiles[field] || []).forEach(function(f, i) {
+        html += '<span style="' + chip + 'background:#fff7dc;">⏳ ' + escapeHtml(f.name) + '<button type="button" style="' + xbtn + '" onclick="drRemovePending(\'' + field + '\',' + i + ')" aria-label="Remove file">×</button></span>';
+      });
+      el.innerHTML = html;
+    });
   }
 
 
@@ -9609,10 +9780,12 @@ function saveDailyReport() {
       remark:              rep.remark   || '',
       homework:            rep.homework || '',
       students:            rep.students || [],
-      topic_file_url:      rep.topicFileUrl    || null,
-      topic_file_name:     rep.topicFileName   || null,
-      homework_file_url:   rep.homeworkFileUrl || null,
-      homework_file_name:  rep.homeworkFileName|| null,
+      topic_file_url:      (drFilesOf(rep,'topic')[0] || {}).url || null,
+      topic_file_name:     (drFilesOf(rep,'topic')[0] || {}).name || null,
+      homework_file_url:   (drFilesOf(rep,'homework')[0] || {}).url || null,
+      homework_file_name:  (drFilesOf(rep,'homework')[0] || {}).name || null,
+      topic_files:         drFilesOf(rep,'topic').length ? drFilesOf(rep,'topic') : null,
+      homework_files:      drFilesOf(rep,'homework').length ? drFilesOf(rep,'homework') : null,
       cancelled:           !!rep.cancelled,
       cancel_reason:       rep.cancel_reason || null
     };
@@ -10662,7 +10835,7 @@ function saveDailyReport() {
       subj_russian: 'Russian Language',
       subj_biology: 'Biology',
       inc_cheating: 'Cheating',
-      dr_attach_file: 'Attach file (image/PDF/Word)',
+      dr_attach_file: 'Attach files (image/PDF/Word, several allowed)',
       msg_channels: 'Channels',
       msg_dms: 'Direct Messages',
       opt_select_subject: '— Select subject —',
@@ -10781,7 +10954,7 @@ function saveDailyReport() {
       dr_select_class_load: 'Выберите класс для загрузки учеников',
       dr_select_above: '👆 Выберите класс выше, чтобы загрузить список учеников',
       dr_submitted_reports: '📋 Поданные отчёты', dr_all_reports: 'Все отчёты по урокам',
-      dr_export: '⬇ Экспорт', dr_no_reports: 'Отчёты ещё не поданы.', dr_attach_file: 'Прикрепить файл (изображение/PDF/Word)',
+      dr_export: '⬇ Экспорт', dr_no_reports: 'Отчёты ещё не поданы.', dr_attach_file: 'Прикрепить файлы (изображения/PDF/Word, можно несколько)',
       opt_select_class: '— Выберите класс —', opt_select_subject: '— Выберите предмет —',
       opt_all_classes: 'Все классы', opt_all_subjects: 'Все предметы', opt_select: '— Выбрать —',
       subj_english: 'Английский', subj_maths: 'Математика', subj_cmaths: 'Кембриджская математика',
@@ -10941,7 +11114,7 @@ function saveDailyReport() {
       msg_title: '💬 Xabarlar', msg_staff: 'Redbridge xodimlari', msg_channels: 'Kanallar',
       msg_dms: 'Shaxsiy xabarlar', msg_all_staff: 'Barcha xodimlar',
       msg_placeholder: 'Xabar…', msg_send: 'Yuborish',
-      dr_attach_file: 'Fayl biriktirish (rasm/PDF/Word)',
+      dr_attach_file: 'Fayllarni biriktirish (rasm/PDF/Word, bir nechta mumkin)',
     }
   };
 
@@ -10960,7 +11133,7 @@ function saveDailyReport() {
         club_undo: 'tap again to undo', club_no_students: 'No students in this club.', club_no_teacher: 'No teacher assigned',
         club_gr: 'Gr', club_mw: 'Mon / Wed', club_tt: 'Tue / Thu',
         club_perf_weak: 'Weak', club_perf_average: 'Average', club_perf_good: 'Good',
-        nav_food: 'Food Intake', title_food: 'Food Intake', food_title: 'Food Intake', food_sub: 'Lunch', food_refresh: '↻ Refresh',
+        nav_food: 'Food Intake', title_food: 'Food Intake', food_title: 'Food Intake', food_sub: 'Lunch', food_tab_lunch: 'Lunch', food_tab_hist: 'History', food_print: '🖨 Print', food_stu_hist: 'Student look-back (last 30 days)', food_hist_none: 'No food records for this day.', food_hist_notrec: 'not recorded', food_hist_low: 'Ate a quarter or nothing', food_refresh: '↻ Refresh',
         food_search: 'Search any student by name…', food_full: 'Full portion', food_half: 'Half portion', food_quarter: 'Quarter portion', food_none: 'Did not eat',
         food_todo: 'to do', food_matches: 'matches across all classes', food_no_students: 'No students found.',
         food_load_err: '⚠ Could not load students. Check your connection and tap Refresh.',
@@ -10993,7 +11166,7 @@ function saveDailyReport() {
         club_undo: 'нажмите ещё раз, чтобы отменить', club_no_students: 'В этом кружке нет учеников.', club_no_teacher: 'Учитель не назначен',
         club_gr: 'Кл.', club_mw: 'Пн / Ср', club_tt: 'Вт / Чт',
         club_perf_weak: 'Слабо', club_perf_average: 'Средне', club_perf_good: 'Хорошо',
-        nav_food: 'Питание', title_food: 'Питание', food_title: 'Питание', food_sub: 'Обед', food_refresh: '↻ Обновить',
+        nav_food: 'Питание', title_food: 'Питание', food_title: 'Питание', food_sub: 'Обед', food_tab_lunch: 'Обед', food_tab_hist: 'История', food_print: '🖨 Печать', food_stu_hist: 'История ученика (последние 30 дней)', food_hist_none: 'За этот день записей нет.', food_hist_notrec: 'не записано', food_hist_low: 'Съели четверть или ничего', food_refresh: '↻ Обновить',
         food_search: 'Поиск ученика по имени…', food_full: 'Полная порция', food_half: 'Половина порции', food_quarter: 'Четверть порции', food_none: 'Не ел(а)',
         food_todo: 'не отмечено', food_matches: 'совпадений по всем классам', food_no_students: 'Ученики не найдены.',
         food_load_err: '⚠ Не удалось загрузить учеников. Проверьте подключение и нажмите «Обновить».',
@@ -11026,7 +11199,7 @@ function saveDailyReport() {
         club_undo: 'bekor qilish uchun yana bosing', club_no_students: 'Bu to‘garakda o‘quvchi yo‘q.', club_no_teacher: 'O‘qituvchi tayinlanmagan',
         club_gr: 'Sinf', club_mw: 'Du / Cho', club_tt: 'Se / Pa',
         club_perf_weak: 'Zaif', club_perf_average: 'O‘rtacha', club_perf_good: 'Yaxshi',
-        nav_food: 'Ovqatlanish', title_food: 'Ovqatlanish', food_title: 'Ovqatlanish', food_sub: 'Tushlik', food_refresh: '↻ Yangilash',
+        nav_food: 'Ovqatlanish', title_food: 'Ovqatlanish', food_title: 'Ovqatlanish', food_sub: 'Tushlik', food_tab_lunch: 'Tushlik', food_tab_hist: 'Tarix', food_print: '🖨 Chop etish', food_stu_hist: "O'quvchi tarixi (oxirgi 30 kun)", food_hist_none: "Bu kun uchun yozuv yo'q.", food_hist_notrec: 'yozilmagan', food_hist_low: 'Chorak yoki hech narsa yemagan', food_refresh: '↻ Yangilash',
         food_search: 'O‘quvchini ism bo‘yicha qidirish…', food_full: 'To‘liq porsiya', food_half: 'Yarim porsiya', food_quarter: 'Chorak porsiya', food_none: 'Yemadi',
         food_todo: 'belgilanmagan', food_matches: 'ta moslik (barcha sinflar)', food_no_students: 'O‘quvchi topilmadi.',
         food_load_err: '⚠ O‘quvchilarni yuklab bo‘lmadi. Ulanishni tekshirib, «Yangilash»ni bosing.',
