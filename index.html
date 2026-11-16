@@ -2309,7 +2309,7 @@ id="panel-timetable">
     if (id === 'discipline')  { if(typeof loadIncidents==='function') { loadIncidents(); renderIncidentLog(); } if(typeof obsLoad==='function') obsLoad(); }
     if (id === 'calendar')    { if(typeof calInit==='function') calInit(); }
     if (id === 'timetable')   { if(typeof ttInitPanel==='function') ttInitPanel(); }
-    if (id === 'teachers')    { if(typeof renderPerfTable==='function') renderPerfTable(); }
+    if (id === 'teachers')    { if(typeof renderPerfTable==='function') renderPerfTable(); if(typeof obsCloudSync==='function') obsCloudSync(); }
     if (id === 'results')     { if(typeof renderResults==='function') setTimeout(function(){ renderResults(); }, 50); }
     if (id === 'reportcompliance') { if(typeof cmplInit==='function') cmplInit(); }
     if (id === 'assessments') { if(typeof asmInit==='function') asmInit(); }
@@ -3982,7 +3982,7 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
     if (id === 'academics')  { mrInit(); acadInit(); }
     if (id === 'results')    { initResultsPanel(); renderResults(); }
     if (id === 'discipline') { if(typeof loadIncidents==='function') loadIncidents(); renderIncidentLog(); if(typeof renderHealthSummary==='function') renderHealthSummary(); }
-    if (id === 'teachers')   { renderPerfTable(); }
+    if (id === 'teachers')   { renderPerfTable(); obsCloudSync(); }
   };
 
   // ── INITIAL RENDERS ──
@@ -4029,6 +4029,33 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
     try { localStorage.setItem('redbridge_obs', JSON.stringify(observationLog)); } catch(e) {}
     try { localStorage.setItem('redbridge_actions', JSON.stringify(actionLog)); } catch(e) {}
   }
+
+  // Merge observations saved in the cloud (Cambridge form) into the local log so
+  // the performance table, teacher reports and observation history all see them.
+  var _obsSyncBusy = false;
+  function obsCloudSync() {
+    if (_obsSyncBusy || typeof sbLoadObservations !== 'function') return;
+    _obsSyncBusy = true;
+    sbLoadObservations().then(function(rows) {
+      var cloud = (rows || []).map(function(r) {
+        var sc = {};
+        Object.keys(r.scores || {}).forEach(function(k) {
+          var v = r.scores[k];
+          sc[k] = (v && typeof v === 'object') ? (v.score || 0) : (v || 0);
+        });
+        return { id: 'cloud-' + r.id, teacher: r.teacher, cls: r.class, subject: r.subject,
+          date: r.date, scores: sc, total: r.total || 0,
+          rating: obsRating(r.total || 0)[0],
+          strengths: r.strengths || '', development: r.development || '', action: r.action || '', cloud: true };
+      });
+      observationLog = observationLog.filter(function(o) { return !o.cloud; }).concat(cloud);
+      try { renderPerfTable(); } catch(e) {}
+      try { renderObsHistory(); renderObsAnalysis(); } catch(e) {}
+    }).catch(function(e) { console.warn('obsCloudSync', e); })
+      .then(function() { _obsSyncBusy = false; });
+  }
+  setTimeout(obsCloudSync, 4000);
+  setTimeout(obsCloudSync, 12000);
 
   var OBS_CRITERIA = [
     { id:'planning',    label:'Lesson Planning & Alignment' },
@@ -5006,6 +5033,20 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
       teacherClasses: ['5A','6A','6B'],
       teacherName: 'Karina',
       loadName: 'Karina (6A,6B only)',
+      panels: ['dashboard','results','discipline','timetable','calendar','ai','dailyreport','assessments','reportcard','messenger'],
+      readonlyStats: true,
+    },
+    'military pe': {
+      password: 'teacher2024',
+      name: 'Military Training Instructor',
+      role: 'teacher',
+      title: 'Subject Teacher',
+      avatar: 'MP',
+      access: 'subject',
+      teacherSubjects: ['PE'],
+      teacherClasses: ['10-11','8-ChemBio','8-Humanities','8-PhysMath','9A','9B'],
+      teacherName: 'Military Training Instructor',
+      loadName: 'Military Training Instructor',
       panels: ['dashboard','results','discipline','timetable','calendar','ai','dailyreport','assessments','reportcard','messenger'],
       readonlyStats: true,
     },
@@ -6181,7 +6222,8 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
 
     // Observation score
     var obsEl = document.getElementById('tr-obs-score');
-    var obsData = observationLog ? observationLog.filter(function(o){ return o.teacher===name; }) : [];
+    var _nn = function(n){ return String(n||'').split(' — ')[0].trim().toLowerCase(); };
+    var obsData = observationLog ? observationLog.filter(function(o){ return _nn(o.teacher)===_nn(name); }) : [];
     if (obsData.length) {
       var avgObs = Math.round(obsData.reduce(function(a,b){return a+b.total;},0)/obsData.length*10)/10;
       obsEl.innerHTML = '<div style="font-size:10px;color:#8a8a8a;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;">Observation Avg</div>' +
@@ -6197,12 +6239,20 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
       var sd = tData[subj] || {};
       var p = sd.pass || 0;
       var rat2 = perfRating(p);
+      var _so = obsData.filter(function(o){ return String(o.subject||'').toLowerCase()===String(subj).toLowerCase(); });
+      var _obsTxt = '';
+      if (_so.length) {
+        var _sa = Math.round(_so.reduce(function(a,b){return a+b.total;},0)/_so.length*10)/10;
+        var _sc = []; _so.forEach(function(o){ if (_sc.indexOf(o.cls)<0) _sc.push(o.cls); });
+        _obsTxt = '<div style="font-size:11px;color:#c9972f;font-weight:700;margin-top:2px;">Observation avg '+_sa+'/24 ('+_so.length+' obs: '+_sc.join(', ')+')</div>';
+      }
       var row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;gap:12px;padding:10px 12px;background:#faf8f3;border-radius:10px;';
       row.innerHTML =
         '<div style="flex:1;">' +
           '<div style="font-weight:700;font-size:13px;color:#3d3a2e;">'+subj+'</div>' +
           '<div style="font-size:11px;color:#8a8a8a;">Classes: '+(sd.classes||[]).join(', ')+'</div>' +
+          _obsTxt +
         '</div>' +
         '<div style="display:flex;gap:6px;font-size:11px;font-weight:700;">' +
           '<span style="color:#16a34a;">🟢 '+sd.green+'%</span>' +
@@ -13142,6 +13192,7 @@ function saveDailyReport() {
     sbSaveObservation(obs)
       .then(function() {
         showToast('Observation report saved ✓');
+        if (typeof obsCloudSync === 'function') setTimeout(obsCloudSync, 800);
         updateCloudStatus('saved');
         obsCambResetForm();
         obsCambSwitchTab('reports');
@@ -15165,3 +15216,6 @@ function ttInitPanel() {
 
 </body>
 </html>
+    
+
+
