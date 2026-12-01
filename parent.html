@@ -503,7 +503,7 @@
       gc_since: "At school",
       gc_since_sub: "Arrived on time",
       gc_late: "Arrived late",
-      gc_late_sub: "School starts at 08:10",
+      gc_late_sub: "School starts at 08:30",
       gc_left: "Left school",
       gc_arrived: "Arrived at {time}",
       gc_absent: "Not at school today",
@@ -621,7 +621,7 @@
       gc_since: "В школе",
       gc_since_sub: "Пришёл(ла) вовремя",
       gc_late: "Опоздал(а)",
-      gc_late_sub: "Занятия начинаются в 08:10",
+      gc_late_sub: "Занятия начинаются в 08:30",
       gc_left: "Ушёл(ла) из школы",
       gc_arrived: "Пришёл(ла) в {time}",
       gc_absent: "Сегодня не в школе",
@@ -739,7 +739,7 @@
       gc_since: "Maktabda",
       gc_since_sub: "Oʻz vaqtida keldi",
       gc_late: "Kechikib keldi",
-      gc_late_sub: "Darslar soat 08:10 da boshlanadi",
+      gc_late_sub: "Darslar soat 08:30 da boshlanadi",
       gc_left: "Maktabdan ketdi",
       gc_arrived: "Soat {time} da kelgan",
       gc_absent: "Bugun maktabda emas",
@@ -1607,7 +1607,7 @@
       // Same period times as the staff dashboard — kept in sync there
       // (period 6 is 14:40–15:30, not 14:35–15:25 — that was a real data
       // error fixed directly in Supabase).
-      var TIMES = {1:'08:10–09:00',2:'09:45–10:35',3:'10:40–11:30',4:'11:35–12:25',5:'13:45–14:35',6:'14:40–15:30',7:'15:35–16:25'};
+      var TIMES = {1:'08:30–09:20',2:'10:00–10:50',3:'10:55–11:45',4:'11:50–12:40',5:'13:45–14:35',6:'14:40–15:30',7:'16:00–16:50'};
       var DAY_ORDER = ['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY'];
       var DAY_LABEL = {MONDAY:'Mon',TUESDAY:'Tue',WEDNESDAY:'Wed',THURSDAY:'Thu',FRIDAY:'Fri'};
       var SUBJ_COLORS = ['#3b82f6','#8b5cf6','#f59e0b','#10b981','#ef4444','#06b6d4','#ec4899','#84cc16'];
@@ -2262,7 +2262,7 @@
         (rows || []).forEach(function(r) { if (r.student_id === stu.id) mine = r; });
         var next = { active: (rows || []).length > 0, row: mine };
         _gateToday = next;
-        renderGlance(); // always redraw: the 08:10 cut-off can flip the card even when the data hasn't changed
+        renderGlance(); // always redraw: the 08:30 cut-off can flip the card even when the data hasn't changed
       })
       .catch(function() { /* keep what we had; retried every minute */ });
   }
@@ -2333,12 +2333,12 @@
   document.addEventListener('visibilitychange', function() { if (!document.hidden && _student) { loadGateToday(); loadFoodToday(); } });
 
   // ── ATTENDANCE ALERT ──
-  // After 08:10 on a school day, if the gate has started marking the child's
+  // After 08:30 on a school day, if the gate has started marking the child's
   // class and the child hasn't been tapped in, a full-screen alert shows and
   // stays until the parent taps "I understand". If the child arrives after the
   // parent has seen that alert, a second "arrived at" update shows the same way.
   // Each alert is recorded (shown / acknowledged) so the school can see it.
-  var ATT_CUTOFF_MIN = 490; // 08:10
+  var ATT_CUTOFF_MIN = 510; // 08:30
   var _attAlert = null;     // { studentId, date, kind } currently on screen
 
   function attTime(iso) {

@@ -6613,8 +6613,8 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
       // real clock and each period's actual start/end time), jump
       // straight into marking it — no need to click through a list
       // when the system already knows exactly which lesson this is.
-      var PERIOD_TIMES = {1:[490,540],2:[585,635],3:[640,690],4:[695,745],5:[825,875],6:[880,930],7:[935,985]};
-      // (times in minutes-since-midnight: 08:10=490+20=510 etc — matches the TIMES map used in Timetable)
+      var PERIOD_TIMES = {1:[510,560],2:[600,650],3:[655,705],4:[710,760],5:[825,875],6:[880,930],7:[960,1010]};
+      // (times in minutes-since-midnight: 08:30=510, 09:20=560 etc — matches the TIMES map used in Timetable)
       var nowMinutes = new Date().getHours()*60 + new Date().getMinutes();
       var currentLesson = null;
       lessons.forEach(function(les) {
@@ -7382,7 +7382,7 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
   // gate_attendance. The register reads it to pre-fill absences and show a
   // Late badge; a teacher's own marks always take priority over it.
   var GATE_PERIOD_END = {1:540, 2:635, 3:690, 4:745, 5:875, 6:930, 7:985}; // minutes since midnight
-  var GATE_ON_TIME_UNTIL = 490; // 08:10 — a tap at or before this minute is on time, after it is late
+  var GATE_ON_TIME_UNTIL = 510; // 08:30 — a tap at or before this minute is on time, after it is late
   var _gate = { students: [], rows: {}, cls: null, loaded: false };
 
   function gateTimeLabel(iso) {
@@ -7396,7 +7396,7 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
   }
 
   // Register helpers ----------------------------------------------------------
-  var GATE_PERIOD_START = {1:490, 2:585, 3:640, 4:695, 5:825, 6:880, 7:935};
+  var GATE_PERIOD_START = {1:510, 2:600, 3:655, 4:710, 5:825, 6:880, 7:960};
   function drCurrentLessonStartMinutes() {
     var p = parseInt((document.getElementById('dr-period') || {}).value, 10);
     return GATE_PERIOD_START[p] || null;
@@ -7491,7 +7491,7 @@ Align recommendations with Cambridge IGCSE, AS/A Level, and international school
 
   function gateInitNow() {
     var lbl = document.getElementById('gate-date-label');
-    if (lbl) lbl.textContent = new Date().toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + ' · tap Present on arrival (after 08:10 is late), Depart when they leave';
+    if (lbl) lbl.textContent = new Date().toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + ' · tap Present on arrival (after 08:30 is late), Depart when they leave';
     if (!_gate.cls) _gate.cls = ALL_CLASSES[0];
     var rd = document.getElementById('gate-report-date');
     if (rd && !rd.value) rd.value = localDateStr();
@@ -14811,7 +14811,7 @@ function ttInitPanel() {
 
     // Build this class schedule: period → day → {subject, teacher, room}
     var DAYS  = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
-    var TIMES = {1:'08:10–09:00',2:'09:45–10:35',3:'10:40–11:30',4:'11:35–12:25',5:'13:45–14:35',6:'14:40–15:30',7:'15:35–16:25'};
+    var TIMES = {1:'08:30–09:20',2:'10:00–10:50',3:'10:55–11:45',4:'11:50–12:40',5:'13:45–14:35',6:'14:40–15:30',7:'16:00–16:50'};
     var SUBJ_COLORS = {
       'ENGLISH':'#1d4ed8','SCIENCE':'#15803d','MATHS':'#7c3aed','CAMBRIDGE MATHS':'#7c3aed',
       'MATHS IN ENG':'#7c3aed','RUSSIAN':'#b91c1c','RUSSIAN LANGUAGE':'#b91c1c',
@@ -14862,8 +14862,8 @@ function ttInitPanel() {
 
     // Rows: P1–P7
     var BREAKS = {
-      afterP2: 'BREAKFAST (09:00–09:45)',
-      afterP4: 'LUNCH (12:25–13:45)'
+      afterP2: 'BREAKFAST (09:20–10:00)',
+      afterP4: 'LUNCH (12:40–13:45)'
     };
     var tbody = document.createElement('tbody');
     [1,2,3,4,5,6,7].forEach(function(p) {
@@ -14966,7 +14966,7 @@ function ttInitPanel() {
     }
 
     var DAYS  = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
-    var TIMES = {1:'08:10–09:00',2:'09:45–10:35',3:'10:40–11:30',4:'11:35–12:25',5:'13:45–14:35',6:'14:40–15:30',7:'15:35–16:25'};
+    var TIMES = {1:'08:30–09:20',2:'10:00–10:50',3:'10:55–11:45',4:'11:50–12:40',5:'13:45–14:35',6:'14:40–15:30',7:'16:00–16:50'};
     var SUBJ_COLORS = {
       'ENGLISH':'#1d4ed8','SCIENCE':'#15803d','MATHS':'#7c3aed','CAMBRIDGE MATHS':'#7c3aed',
       'MATHS IN ENG':'#7c3aed','RUSSIAN':'#b91c1c','PHYSICS':'#0369a1','CHEMISTRY':'#d97706',
@@ -14999,7 +14999,7 @@ function ttInitPanel() {
         btr.style.background=p===3?'#fffbeb':'#f0fdf4';
         var btd=document.createElement('td');
         btd.colSpan=7; btd.style.cssText='padding:5px 14px;font-size:11.5px;font-weight:700;color:'+(p===3?'#92400e':'#166534')+';text-align:center;';
-        btd.textContent=p===3?'☕ BREAKFAST (09:00–09:45)':'🍽 LUNCH (12:25–13:45)';
+        btd.textContent=p===3?'☕ BREAKFAST (09:20–10:00)':'🍽 LUNCH (12:40–13:45)';
         btr.appendChild(btd); tbody.appendChild(btr);
       }
       var tr=document.createElement('tr');
