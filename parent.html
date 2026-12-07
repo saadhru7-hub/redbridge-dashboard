@@ -317,6 +317,15 @@
   .exam-card .ec-line.today{color:#6E50DC;}
   @keyframes examFlash{0%,100%{box-shadow:7px 9px 20px rgba(110,80,220,0.22), inset -4px -6px 10px rgba(0,0,0,0.05), inset 4px 6px 10px rgba(255,255,255,0.85);}50%{box-shadow:0 0 0 4px rgba(110,80,220,0.28), 7px 9px 24px rgba(110,80,220,0.40), inset -4px -6px 10px rgba(0,0,0,0.05), inset 4px 6px 10px rgba(255,255,255,0.85);}}
   @media (prefers-reduced-motion:reduce){.exam-card{animation:none;}}
+  .exam-card .ec-time{display:block;font-size:12.5px;font-weight:600;color:#5b5563;margin-top:1px;}
+  .exam-card .ec-note{font-size:11.5px;color:#5b5563;line-height:1.35;margin-top:8px;}
+  .progress-card{margin:12px 16px 0;border-radius:24px;padding:13px 16px;display:flex;align-items:flex-start;gap:13px;background:#E3F4F7;cursor:pointer;
+    box-shadow:7px 9px 20px rgba(31,143,166,0.20), inset -4px -6px 10px rgba(0,0,0,0.05), inset 4px 6px 10px rgba(255,255,255,0.85);}
+  .progress-card .ec-blob{width:48px;height:48px;border-radius:17px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;background:#1F8FA6;
+    box-shadow:4px 6px 12px rgba(31,143,166,0.25), inset -4px -5px 8px rgba(0,0,0,0.18), inset 4px 5px 8px rgba(255,255,255,0.35);}
+  .progress-card .ec-label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#1F8FA6;opacity:.85;}
+  .progress-card .ec-line{font-size:15px;font-weight:800;color:#1f1a24;line-height:1.3;margin-top:3px;}
+  .progress-card .ec-note{font-size:12.5px;color:#5b5563;line-height:1.4;margin-top:4px;}
 </style>
 </head>
 <body>
@@ -394,6 +403,7 @@
     </div>
 
     <div class="exam-card" id="exam-card" style="display:none;"></div>
+    <div class="progress-card" id="progress-card" style="display:none;" onclick="openNovProgress()"></div>
     <div class="gate-card" id="gate-card" style="display:none;" onclick="switchTab('attendance')"></div>
     <div class="food-card" id="food-card" style="display:none;"></div>
     <div class="hero" id="home-hero" style="display:none;"></div>
@@ -497,7 +507,7 @@
       att_ack: "I understand",
       gate_since: "At school since {time}",
       gc_label: "Today at school",
-      exam_title: "Monthly exams", exam_grade: "Grade", exam_lesson: "Lesson", exam_lessons: "Lessons", exam_s_English: "English", exam_s_Maths: "Maths", exam_s_Camb_Maths: "Cambridge Maths", exam_s_Science: "Science", exam_s_Physics: "Physics", exam_s_Chemistry: "Chemistry",
+      exam_title: "Monthly exams", exam_grade: "Grade", exam_lesson: "Lesson", exam_lessons: "Lessons", exam_s_English: "English", exam_s_Maths: "Maths", exam_s_Camb_Maths: "Cambridge Maths", exam_s_Science: "Science", exam_s_Physics: "Physics", exam_s_Chemistry: "Chemistry", exam_title_t2: "Term 2 exams", acad_all: "All", exam_note: "Chemistry and Biology (Grade 7), Global Perspectives, Russian and Uzbek exams are held in their regular classes.", exam_s_Rus_Maths: "Russian Maths", exam_s_Business: "Business", exam_s_Phys_Chem: "Physics and Chemistry", prog_label: "Academics · November", prog_line: "November progress is ready", prog_note: "Open the Academics section to see your child's complete academic progress for November and how they are doing in each subject.",
       food_label: "Lunch today", food_full: "Ate the full portion", food_half: "Ate half of the portion", food_quarter: "Ate a quarter of the portion", food_none: "Did not eat lunch",
       food_p_full: "100% of the portion", food_p_half: "50% of the portion", food_p_quarter: "25% of the portion", food_p_none: "0% of the portion",
       gc_since: "At school",
@@ -615,7 +625,7 @@
       att_ack: "Понятно",
       gate_since: "В школе с {time}",
       gc_label: "Сегодня в школе",
-      exam_title: "Ежемесячные экзамены", exam_grade: "Класс", exam_lesson: "Урок", exam_lessons: "Уроки", exam_s_English: "Английский язык", exam_s_Maths: "Математика", exam_s_Camb_Maths: "Кембриджская математика", exam_s_Science: "Естествознание", exam_s_Physics: "Физика", exam_s_Chemistry: "Химия",
+      exam_title: "Ежемесячные экзамены", exam_grade: "Класс", exam_lesson: "Урок", exam_lessons: "Уроки", exam_s_English: "Английский язык", exam_s_Maths: "Математика", exam_s_Camb_Maths: "Кембриджская математика", exam_s_Science: "Естествознание", exam_s_Physics: "Физика", exam_s_Chemistry: "Химия", exam_title_t2: "Экзамены Term 2", acad_all: "Все", exam_note: "Экзамены по химии и биологии (7 класс), Global Perspectives, русскому и узбекскому языкам проходят на обычных уроках в своих классах.", exam_s_Rus_Maths: "Математика (русская программа)", exam_s_Business: "Бизнес", exam_s_Phys_Chem: "Физика и химия", prog_label: "Учёба · Ноябрь", prog_line: "Успеваемость за ноябрь готова", prog_note: "В разделе «Учёба» вы можете посмотреть полную успеваемость ребёнка за ноябрь и его результаты по каждому предмету.",
       food_label: "Обед сегодня", food_full: "Съел(а) полную порцию", food_half: "Съел(а) половину порции", food_quarter: "Съел(а) четверть порции", food_none: "Не ел(а) обед",
       food_p_full: "100% порции", food_p_half: "50% порции", food_p_quarter: "25% порции", food_p_none: "0% порции",
       gc_since: "В школе",
@@ -733,7 +743,7 @@
       att_ack: "Tushundim",
       gate_since: "{time} dan beri maktabda",
       gc_label: "Bugun maktabda",
-      exam_title: "Oylik imtihonlar", exam_grade: "Sinf", exam_lesson: "Dars", exam_lessons: "Darslar", exam_s_English: "Ingliz tili", exam_s_Maths: "Matematika", exam_s_Camb_Maths: "Kembrij matematikasi", exam_s_Science: "Tabiiy fanlar", exam_s_Physics: "Fizika", exam_s_Chemistry: "Kimyo",
+      exam_title: "Oylik imtihonlar", exam_grade: "Sinf", exam_lesson: "Dars", exam_lessons: "Darslar", exam_s_English: "Ingliz tili", exam_s_Maths: "Matematika", exam_s_Camb_Maths: "Kembrij matematikasi", exam_s_Science: "Tabiiy fanlar", exam_s_Physics: "Fizika", exam_s_Chemistry: "Kimyo", exam_title_t2: "Term 2 imtihonlari", acad_all: "Hammasi", exam_note: "Kimyo va biologiya (7-sinf), Global Perspectives, rus va oʻzbek tili imtihonlari oʻz sinflarida, odatiy darslarda oʻtkaziladi.", exam_s_Rus_Maths: "Matematika (rus dasturi)", exam_s_Business: "Biznes", exam_s_Phys_Chem: "Fizika va kimyo", prog_label: "Oʻqish · Noyabr", prog_line: "Noyabr oyi natijalari tayyor", prog_note: "“Oʻqish” boʻlimida farzandingizning noyabr oyi boʻyicha toʻliq oʻzlashtirishini va har bir fan boʻyicha natijalarini koʻrishingiz mumkin.",
       food_label: "Bugungi tushlik", food_full: "To‘liq porsiyani yedi", food_half: "Porsiyaning yarmini yedi", food_quarter: "Porsiyaning chorak qismini yedi", food_none: "Tushlik qilmadi",
       food_p_full: "Porsiyaning 100%", food_p_half: "Porsiyaning 50%", food_p_quarter: "Porsiyaning 25%", food_p_none: "Porsiyaning 0%",
       gc_since: "Maktabda",
@@ -1165,8 +1175,28 @@
                     progress:'tab_progress', discipline:'tab_discipline', calendar:'tab_calendar', scores:'tab_scores' };
   var TAB_ORDER = ['marks','homework','timetable','attendance','progress','discipline','calendar','scores'];
 
+  // Month filter for Marks and Daily Scores. null = all months. The November notice sets it to 2026-11.
+  var _acadMonth = null;
+  function acadMonthLabel(ym) {
+    var m = +ym.slice(5, 7) - 1, y = ym.slice(0, 4);
+    var names = { en: ['January','February','March','April','May','June','July','August','September','October','November','December'],
+      ru: ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],
+      uz: ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'] };
+    return (names[_lang] || names.en)[m] + ' ' + y;
+  }
+  function acadMonthBar(tab, months) {
+    if (!months.length) return '';
+    var chips = '<button class="chip' + (_acadMonth ? '' : ' active') + '" onclick="setAcadMonth(\'' + tab + '\',\'\')">' + escapeHtml(t('acad_all')) + '</button>' +
+      months.map(function(m) { return '<button class="chip' + (_acadMonth === m ? ' active' : '') + '" onclick="setAcadMonth(\'' + tab + '\',\'' + m + '\')">' + escapeHtml(acadMonthLabel(m)) + '</button>'; }).join('');
+    return '<div style="display:flex;gap:8px;overflow-x:auto;padding:4px 16px 12px;scrollbar-width:none;">' + chips + '</div>';
+  }
+  function setAcadMonth(tab, m) { _acadMonth = m || null; if (tab === 'scores') loadDailyScores(); else loadMarks(); }
+  function openNovProgress() { _acadMonth = '2026-11'; switchTab('marks'); }
+  function uniqMonths(dates) { var o = {}; dates.forEach(function(d) { if (d) o[String(d).slice(0, 7)] = 1; }); return Object.keys(o).sort(); }
+
   function showView(name) {
     _view = name;
+    if (name === 'home') _acadMonth = null;
     ['home','detail','profile'].forEach(function(v) {
       document.getElementById('view-' + v).classList.toggle('active', v === name);
     });
@@ -1247,23 +1277,22 @@
   }
 
 
-  // ── Monthly exams reminder (Oct 2026). One entry per grade+exam: [date, grade list, subject key, lessons]. Shown 2 days before through the exam day.
+  // ── Term 2 exams reminder (Dec 2026). One entry per grade+exam: [date, grade list, subject key, lessons]. Shown from now until the grade's last exam, then it disappears.
   var EXAMS = [
-    ['2026-10-19',[1],'English','1'],['2026-10-19',[2],'English','2'],['2026-10-19',[3,4],'English','3-4'],['2026-10-19',[5],'English','5-6'],
-    ['2026-10-20',[1],'Maths','1'],['2026-10-20',[2,3],'Maths','5-6'],
-    ['2026-10-21',[4],'Maths','1'],['2026-10-21',[1],'Camb Maths','2'],['2026-10-21',[2,3],'Camb Maths','3-4'],['2026-10-21',[5],'Maths','5-6'],
-    ['2026-10-22',[1],'Science','1'],['2026-10-22',[2],'Science','2'],['2026-10-22',[3,4],'Science','3-4'],['2026-10-22',[6],'Maths','5-6'],
-    ['2026-10-23',[5],'Science','1'],['2026-10-23',[6],'Science','2'],['2026-10-23',[7],'English','3-4'],['2026-10-23',[8],'English','5-6'],
-    ['2026-10-26',[7],'Physics','1'],['2026-10-26',[8],'Physics','2'],['2026-10-26',[9,10],'English','3-4'],['2026-10-26',[6],'English','5-6'],
-    ['2026-10-27',[4],'Camb Maths','1'],['2026-10-27',[5],'Camb Maths','2'],['2026-10-27',[7],'Maths','3-4'],['2026-10-27',[8],'Maths','5-6'],
-    ['2026-10-28',[7],'Chemistry','1'],['2026-10-28',[8],'Chemistry','2'],['2026-10-28',[9,10],'Maths','3-4'],['2026-10-28',[6],'Camb Maths','5-6'],
-    ['2026-10-29',[7],'Camb Maths','1'],['2026-10-29',[6],'Camb Maths','3-4'],['2026-10-29',[9,10],'Camb Maths','5-6'],
-    ['2026-10-30',[7],'Science','1'],['2026-10-30',[8],'Science','3-4'],['2026-10-30',[9],'Science','5-6']
+    ['2026-12-14',[1],'Camb Maths','1'],['2026-12-14',[4],'Camb Maths','2'],['2026-12-14',[2],'Camb Maths','3'],['2026-12-14',[3],'Camb Maths','4'],['2026-12-14',[5],'Camb Maths','5'],['2026-12-14',[6],'Camb Maths','6'],
+    ['2026-12-15',[1],'English','1'],['2026-12-15',[2],'English','2'],['2026-12-15',[7],'Camb Maths','3-4'],['2026-12-15',[8],'Camb Maths','5-6'],
+    ['2026-12-16',[3],'English','1'],['2026-12-16',[4],'English','2'],['2026-12-16',[9,10],'Camb Maths','3-4'],['2026-12-16',[5],'English','5'],['2026-12-16',[6],'English','6'],
+    ['2026-12-17',[1],'Rus Maths','1'],['2026-12-17',[2],'Rus Maths','2'],['2026-12-17',[3],'Rus Maths','3'],['2026-12-17',[4],'Rus Maths','4'],['2026-12-17',[7],'English','5-6'],
+    ['2026-12-18',[5],'Rus Maths','1'],['2026-12-18',[6],'Rus Maths','2'],['2026-12-18',[8],'English','3-4'],['2026-12-18',[9,10],'English','5-6'],
+    ['2026-12-21',[1],'Science','1'],['2026-12-21',[2],'Science','2'],['2026-12-21',[7],'Rus Maths','3-4'],['2026-12-21',[8],'Rus Maths','5-6'],
+    ['2026-12-22',[3],'Science','1'],['2026-12-22',[4],'Science','2'],['2026-12-22',[9,10],'Rus Maths','3-4'],['2026-12-22',[5],'Science','5'],['2026-12-22',[6],'Science','6'],
+    ['2026-12-23',[7],'Science','1'],['2026-12-23',[8],'Science','2'],['2026-12-23',[7],'Physics','3-4'],['2026-12-23',[8],'Physics','5'],['2026-12-23',[8],'Chemistry','6'],
+    ['2026-12-24',[8],'Business','1'],['2026-12-24',[9,10],'Phys Chem','2-3'],['2026-12-24',[7],'Business','4'],
+    ['2026-12-25',[9,10],'Business','1']
   ];
+  var LESSON_TIMES = {1:['08:30','09:20'],2:['10:00','10:50'],3:['10:55','11:45'],4:['11:50','12:40'],5:['13:45','14:35'],6:['14:40','15:30']};
   function examsForGrade(grade, today) {
-    var p = today.split('-'), end = new Date(+p[0], +p[1] - 1, +p[2] + 2);
-    var endStr = end.getFullYear() + '-' + ('0' + (end.getMonth() + 1)).slice(-2) + '-' + ('0' + end.getDate()).slice(-2);
-    return EXAMS.filter(function(e) { return e[1].indexOf(grade) >= 0 && e[0] >= today && e[0] <= endStr; })
+    return EXAMS.filter(function(e) { return e[1].indexOf(grade) >= 0 && e[0] >= today; })
       .sort(function(a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : (parseInt(a[3]) - parseInt(b[3])); });
   }
   function renderExamCard() {
@@ -1278,12 +1307,22 @@
       var dt = new Date(+d[0], +d[1] - 1, +d[2]);
       if (_lang === 'uz') ds = +d[2] + '-' + ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'][dt.getMonth()] + ', ' + ['yakshanba','dushanba','seshanba','chorshanba','payshanba','juma','shanba'][dt.getDay()];
       else { try { ds = dt.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long' }); } catch (x) { ds = e[0]; } }
-      var ls = e[3].replace('-', '–');
-      var lessons = e[3].indexOf('-') >= 0 ? t('exam_lessons') : t('exam_lesson');
-      var txt = _lang === 'uz' ? ls + '-' + lessons.toLowerCase() : lessons + ' ' + ls;
-      return '<div class="ec-line' + (e[0] === today ? ' today' : '') + '">' + escapeHtml(ds + ' — ' + t('exam_s_' + e[2].replace(' ', '_')) + ', ' + txt) + '</div>';
+      var parts = e[3].split('-'), first = +parts[0], last = +(parts[1] || parts[0]);
+      var lessons = parts.length > 1 ? t('exam_lessons') : t('exam_lesson');
+      var txt = _lang === 'uz' ? e[3] + '-' + lessons.toLowerCase() : lessons + ' ' + e[3];
+      var tm = LESSON_TIMES[first][0] + '-' + LESSON_TIMES[last][1];
+      return '<div class="ec-line' + (e[0] === today ? ' today' : '') + '">' + escapeHtml(ds + ': ' + t('exam_s_' + e[2].replace(' ', '_'))) + '<span class="ec-time">' + escapeHtml(txt + ', ' + tm) + '</span></div>';
     }).join('');
-    el.innerHTML = '<div class="ec-blob">' + ico('calendar', 24, 2) + '</div><div><div class="ec-label">' + escapeHtml(t('exam_title') + ' · ' + t('exam_grade') + ' ' + grade) + '</div>' + rows + '</div>';
+    el.innerHTML = '<div class="ec-blob">' + ico('calendar', 24, 2) + '</div><div><div class="ec-label">' + escapeHtml(t('exam_title_t2') + ' · ' + t('exam_grade') + ' ' + grade) + '</div>' + rows + '<div class="ec-note">' + escapeHtml(t('exam_note')) + '</div></div>';
+    el.style.display = 'flex';
+  }
+  // November progress notice: shown 7 to 13 Dec 2026, taps through to Academics.
+  function renderProgressCard() {
+    var el = document.getElementById('progress-card');
+    if (!el) return;
+    var today = localDateStr();
+    if (!_student || today < '2026-12-07' || today > '2026-12-13') { el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="ec-blob">' + ico('barChart', 24, 2) + '</div><div><div class="ec-label">' + escapeHtml(t('prog_label')) + '</div><div class="ec-line">' + escapeHtml(t('prog_line')) + '</div><div class="ec-note">' + escapeHtml(t('prog_note')) + '</div></div>';
     el.style.display = 'flex';
   }
 
@@ -1311,6 +1350,7 @@
     renderInsights();
     if (typeof renderFoodCard === 'function') renderFoodCard();
     renderExamCard();
+    renderProgressCard();
   }
 
   function tf(key, vars) {
@@ -1763,6 +1803,12 @@
         el.innerHTML = '<div class="card"><div class="empty-state"><div class="icon">📋</div><div class="msg">' + t('no_scores') + '</div></div></div>';
         return;
       }
+      var scoreBar = acadMonthBar('scores', uniqMonths(records.map(function(r) { return r.date; })));
+      if (_acadMonth) records = records.filter(function(r) { return String(r.date).slice(0, 7) === _acadMonth; });
+      if (!records.length) {
+        el.innerHTML = scoreBar + '<div class="card"><div class="empty-state"><div class="icon">📋</div><div class="msg">' + t('no_scores') + '</div></div></div>';
+        return;
+      }
 
       // Grid: one row per subject, one column-group (CW/HW/D) per date —
       // the same structure as the teacher-facing marking grid in the
@@ -1790,7 +1836,7 @@
         return v >= 4.5 ? { bg:'var(--green-light)', fg:'var(--green)' } : v >= 4 ? { bg:'var(--amber-light)', fg:'var(--amber)' } : { bg:'var(--red-light)', fg:'var(--red)' };
       }
 
-      var html = '<div class="card"><div style="overflow-x:auto;-webkit-overflow-scrolling:touch;padding:10px;">' +
+      var html = scoreBar + '<div class="card"><div style="overflow-x:auto;-webkit-overflow-scrolling:touch;padding:10px;">' +
         '<table style="border-collapse:collapse;font-size:11px;">' +
         '<thead><tr>' +
           '<th rowspan="2" style="position:sticky;left:0;background:var(--surface,white);z-index:2;padding:5px 10px;text-align:left;border-bottom:1.5px solid var(--border,#e5e7eb);border-right:1px solid var(--border,#e5e7eb);vertical-align:bottom;">' + t('subject_label') + '</th>';
@@ -1909,7 +1955,13 @@
         el.innerHTML = '<div class="card"><div class="empty-state"><div class="icon">📊</div><div class="msg">' + t('no_marks') + '</div></div></div>';
         return;
       }
-      var html = '<div class="card">';
+      var bar = acadMonthBar('marks', uniqMonths(mine.map(function(m) { return m.date; })));
+      if (_acadMonth) mine = mine.filter(function(m) { return String(m.date).slice(0, 7) === _acadMonth; });
+      if (!mine.length) {
+        el.innerHTML = bar + '<div class="card"><div class="empty-state"><div class="icon">📊</div><div class="msg">' + t('no_marks') + '</div></div></div>';
+        return;
+      }
+      var html = bar + '<div class="card">';
       mine.forEach(function(m) {
         var pctText = m.absent ? t('absent') : (m.pct !== null && m.pct !== undefined ? m.pct + '%' : '—');
         var color = m.absent ? 'var(--text-4)' : (m.pct >= 70 ? 'var(--green)' : m.pct >= 50 ? 'var(--amber)' : 'var(--red)');
@@ -2329,7 +2381,7 @@
   }
 
   setInterval(function() { if (_student) { loadGateToday(); loadFoodToday(); } }, 60000);
-  setInterval(function() { if (_student) renderExamCard(); }, 60000);
+  setInterval(function() { if (_student) { renderExamCard(); renderProgressCard(); } }, 60000);
   document.addEventListener('visibilitychange', function() { if (!document.hidden && _student) { loadGateToday(); loadFoodToday(); } });
 
   // ── ATTENDANCE ALERT ──
