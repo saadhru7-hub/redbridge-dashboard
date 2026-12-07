@@ -1192,6 +1192,7 @@
   }
   function setAcadMonth(tab, m) { _acadMonth = m || null; if (tab === 'scores') loadDailyScores(); else loadMarks(); }
   function openNovProgress() { _acadMonth = '2026-11'; switchTab('marks'); }
+  function progDateLabel(ds) { var d = new Date(ds + 'T00:00:00'); if (isNaN(d)) return ds; return d.getDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]; }
   function uniqMonths(dates) { var o = {}; dates.forEach(function(d) { if (d) o[String(d).slice(0, 7)] = 1; }); return Object.keys(o).sort(); }
 
   function showView(name) {
@@ -2123,17 +2124,23 @@
       // mistaken for a fetch failure and overwrite data that loaded fine.
       try {
         var palette = ['#7A1F2E','#28C76F','#FF9F43','#EA5455','#00CFE8','#8B5CF6'];
+        // Category axis (one label per date) so the charts do not depend on the separate Chart.js date adapter script.
+        var dateSet = {};
+        subjects.forEach(function(subj) { bySubject[subj].forEach(function(pt) { dateSet[pt.x] = 1; }); });
+        var allDates = Object.keys(dateSet).sort();
         var datasets = subjects.map(function(subj, i) {
-          return { label: subj, data: bySubject[subj], borderColor: palette[i % palette.length],
+          var byDay = {};
+          bySubject[subj].forEach(function(pt) { byDay[pt.x] = pt.y; });
+          return { label: subj, data: allDates.map(function(d) { return byDay[d] === undefined ? null : byDay[d]; }), spanGaps: true, borderColor: palette[i % palette.length],
             backgroundColor: palette[i % palette.length] + '22', tension: 0.3, pointRadius: 4 };
         });
         if (canvas && typeof Chart !== 'undefined') {
           var ctx = canvas.getContext('2d');
           if (_marksChart) _marksChart.destroy();
           _marksChart = new Chart(ctx, {
-            type: 'line', data: { datasets: datasets },
+            type: 'line', data: { labels: allDates.map(progDateLabel), datasets: datasets },
             options: { responsive: true, maintainAspectRatio: false,
-              scales: { x: { type: 'time', time: { unit: 'week' }, grid: { display:false } }, y: { min:0, max:100, ticks: { callback: function(v){return v+'%';} } } },
+              scales: { x: { grid: { display:false } }, y: { min:0, max:100, ticks: { callback: function(v){return v+'%';} } } },
               plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
           });
         }
@@ -2179,10 +2186,10 @@
           if (_attChart) _attChart.destroy();
           _attChart = new Chart(ctx2, {
             type: 'bar',
-            data: { datasets: [{ label: t('tab_attendance'), data: points,
+            data: { labels: points.map(function(p) { return progDateLabel(p.x); }), datasets: [{ label: t('tab_attendance'), data: points.map(function(p) { return p.y; }),
               backgroundColor: points.map(function(p){ return p.y >= 90 ? '#28C76F' : p.y >= 75 ? '#FF9F43' : '#EA5455'; }) }] },
             options: { responsive: true, maintainAspectRatio: false,
-              scales: { x: { type: 'time', time: { unit: 'day' }, grid: { display:false } }, y: { min:0, max:100, ticks: { callback: function(v){return v+'%';} } } },
+              scales: { x: { grid: { display:false } }, y: { min:0, max:100, ticks: { callback: function(v){return v+'%';} } } },
               plugins: { legend: { display: false } } }
           });
         }
