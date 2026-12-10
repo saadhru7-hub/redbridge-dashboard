@@ -10467,13 +10467,18 @@ function saveDailyReport() {
     holidaysReady.then(function() {
 
     // ── Attendance: from daily_reports.students[].absent, aggregated per date ──
-    fetch(_SB_URL + '/rest/v1/daily_reports?date=gte.' + localDateStr(since14) + '&select=date,students', {
-      headers: { 'apikey': _SB_KEY, 'Authorization': 'Bearer ' + _SB_KEY, 'Accept': 'application/json' }
-    })
-    .then(function(r){ return r.ok ? r.json() : []; })
+    // Paged: a single request is capped at 1000 rows, and 14 days of lesson
+    // reports is over that, which silently dropped today's rows.
+    // Lessons that have not started yet (entered in advance) and cancelled
+    // lessons are left out so they cannot skew today's figure.
+    var LESSON_START_MIN = {1:510,2:600,3:655,4:710,5:825,6:880,7:960};
+    var nowMin = today.getHours()*60 + today.getMinutes();
+    fetchAllPages(_SB_URL + '/rest/v1/daily_reports?date=gte.' + localDateStr(since14) + '&select=date,period,cancelled,students&order=date.asc,id.asc')
     .then(function(rows) {
       var byDate = {};
       (rows||[]).forEach(function(r) {
+        if (r.cancelled) return;
+        if (r.date === todayStr && LESSON_START_MIN[r.period] && LESSON_START_MIN[r.period] > nowMin) return;
         (r.students||[]).forEach(function(s) {
           byDate[r.date] = byDate[r.date] || { total:0, present:0 };
           byDate[r.date].total++;
@@ -10571,10 +10576,7 @@ function saveDailyReport() {
     // "No data" almost every day regardless of how the school is actually
     // doing. Classwork/homework marks are entered daily, so they're what a
     // today-vs-yesterday comparison should actually be based on.)
-    fetch(_SB_URL + '/rest/v1/daily_reports?date=gte.' + localDateStr(since30) + '&select=date,cancelled,students', {
-      headers: { 'apikey': _SB_KEY, 'Authorization': 'Bearer ' + _SB_KEY, 'Accept': 'application/json' }
-    })
-    .then(function(r){ return r.ok ? r.json() : []; })
+    fetchAllPages(_SB_URL + '/rest/v1/daily_reports?date=gte.' + localDateStr(since30) + '&select=date,cancelled,students&order=date.asc,id.asc')
     .then(function(rows) {
       var byDate = {};
       (rows||[]).forEach(function(a) {
